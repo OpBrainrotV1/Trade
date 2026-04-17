@@ -1,0 +1,296 @@
+--// STEAL A BRAINROT TRADE
+--// Astra Scripts
+
+local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
+local UIS = game:GetService("UserInputService")
+local RunService = game:GetService("RunService")
+
+local player = Players.LocalPlayer
+
+--------------------------------------------------
+-- GUI (ALWAYS FRONT)
+--------------------------------------------------
+
+local gui = Instance.new("ScreenGui")
+gui.Name = "BrainrotTradeUI"
+gui.ResetOnSpawn = false
+gui.IgnoreGuiInset = true
+gui.DisplayOrder = 999999 -- always on top
+gui.Parent = player:WaitForChild("PlayerGui")
+
+--------------------------------------------------
+-- MAIN UI
+--------------------------------------------------
+
+local main = Instance.new("Frame", gui)
+main.Size = UDim2.new(0,480,0,320)
+main.Position = UDim2.new(0.5,-240,0.5,-160)
+main.BackgroundColor3 = Color3.fromRGB(15,15,18)
+main.BorderSizePixel = 0
+Instance.new("UICorner",main).CornerRadius = UDim.new(0,18)
+
+local stroke = Instance.new("UIStroke",main)
+stroke.Color = Color3.fromRGB(255,70,70)
+stroke.Thickness = 2
+
+--------------------------------------------------
+-- TITLE
+--------------------------------------------------
+
+local title = Instance.new("TextLabel",main)
+title.Size = UDim2.new(1,0,0,45)
+title.BackgroundTransparency = 1
+title.Text = "STEAL A BRAINROT TRADE"
+title.Font = Enum.Font.GothamBold
+title.TextSize = 22
+title.TextColor3 = Color3.fromRGB(255,70,70)
+
+--------------------------------------------------
+-- CLOSE BUTTON
+--------------------------------------------------
+
+local close = Instance.new("TextButton",main)
+close.Size = UDim2.new(0,32,0,32)
+close.Position = UDim2.new(1,-38,0,6)
+close.Text = "✕"
+close.Font = Enum.Font.GothamBold
+close.TextSize = 18
+close.BackgroundColor3 = Color3.fromRGB(35,35,40)
+close.TextColor3 = Color3.new(1,1,1)
+Instance.new("UICorner",close)
+
+close.MouseButton1Click:Connect(function()
+	gui:Destroy()
+end)
+
+--------------------------------------------------
+-- HIDE BUTTON
+--------------------------------------------------
+
+local hide = Instance.new("TextButton",main)
+hide.Size = UDim2.new(0,32,0,32)
+hide.Position = UDim2.new(1,-76,0,6)
+hide.Text = "—"
+hide.Font = Enum.Font.GothamBold
+hide.TextSize = 20
+hide.BackgroundColor3 = Color3.fromRGB(35,35,40)
+hide.TextColor3 = Color3.new(1,1,1)
+Instance.new("UICorner",hide)
+
+--------------------------------------------------
+-- MINI BUTTON (SHOW AGAIN)
+--------------------------------------------------
+
+local mini = Instance.new("TextButton",gui)
+mini.Size = UDim2.new(0,55,0,55)
+mini.Position = UDim2.new(0,20,0.5,-25)
+mini.BackgroundColor3 = Color3.fromRGB(20,20,25)
+mini.Text = "🧠"
+mini.TextSize = 26
+mini.Visible = false
+mini.Font = Enum.Font.GothamBold
+mini.TextColor3 = Color3.fromRGB(255,70,70)
+Instance.new("UICorner",mini).CornerRadius = UDim.new(1,0)
+
+local miniStroke = Instance.new("UIStroke",mini)
+miniStroke.Color = Color3.fromRGB(255,70,70)
+miniStroke.Thickness = 2
+
+--------------------------------------------------
+-- HIDE / SHOW LOGIC
+--------------------------------------------------
+
+hide.MouseButton1Click:Connect(function()
+
+	TweenService:Create(main,TweenInfo.new(.25),{
+		Size = UDim2.new(0,0,0,0)
+	}):Play()
+
+	task.wait(.25)
+	main.Visible = false
+	mini.Visible = true
+end)
+
+mini.MouseButton1Click:Connect(function()
+
+	main.Visible = true
+
+	TweenService:Create(main,TweenInfo.new(.25,Enum.EasingStyle.Back),{
+		Size = UDim2.new(0,480,0,320)
+	}):Play()
+
+	mini.Visible = false
+end)
+
+--------------------------------------------------
+-- USERNAME BOX
+--------------------------------------------------
+
+local box = Instance.new("TextBox",main)
+box.PlaceholderText = "Enter Username..."
+box.Size = UDim2.new(0.58,0,0,40)
+box.Position = UDim2.new(0.05,0,0.23,0)
+box.BackgroundColor3 = Color3.fromRGB(28,28,32)
+box.TextColor3 = Color3.new(1,1,1)
+box.Font = Enum.Font.Gotham
+box.TextSize = 15
+Instance.new("UICorner",box)
+
+--------------------------------------------------
+-- AVATAR
+--------------------------------------------------
+
+local avatarFrame = Instance.new("Frame",main)
+avatarFrame.Size = UDim2.new(0,95,0,95)
+avatarFrame.Position = UDim2.new(0.72,0,0.18,0)
+avatarFrame.BackgroundColor3 = Color3.fromRGB(25,25,30)
+Instance.new("UICorner",avatarFrame).CornerRadius = UDim.new(1,0)
+
+local avatar = Instance.new("ImageLabel",avatarFrame)
+avatar.Size = UDim2.new(1,-10,1,-10)
+avatar.Position = UDim2.new(0,5,0,5)
+avatar.BackgroundTransparency = 1
+
+local function loadAvatar(name)
+	local success,id = pcall(function()
+		return Players:GetUserIdFromNameAsync(name)
+	end)
+
+	if success then
+		local img = Players:GetUserThumbnailAsync(
+			id,
+			Enum.ThumbnailType.HeadShot,
+			Enum.ThumbnailSize.Size180x180
+		)
+		avatar.Image = img
+	end
+end
+
+box.FocusLost:Connect(function(enter)
+	if enter and box.Text ~= "" then
+		loadAvatar(box.Text)
+	end
+end)
+
+--------------------------------------------------
+-- TOGGLES
+--------------------------------------------------
+
+local function createToggle(text,y)
+
+	local holder = Instance.new("Frame",main)
+	holder.Size = UDim2.new(0.9,0,0,38)
+	holder.Position = UDim2.new(0.05,0,y,0)
+	holder.BackgroundTransparency = 1
+
+	local label = Instance.new("TextLabel",holder)
+	label.Size = UDim2.new(.7,0,1,0)
+	label.BackgroundTransparency = 1
+	label.Text = text
+	label.Font = Enum.Font.GothamMedium
+	label.TextSize = 15
+	label.TextColor3 = Color3.new(1,1,1)
+	label.TextXAlignment = Enum.TextXAlignment.Left
+
+	local toggle = Instance.new("Frame",holder)
+	toggle.Size = UDim2.new(0,54,0,26)
+	toggle.Position = UDim2.new(1,-60,0.5,-13)
+	toggle.BackgroundColor3 = Color3.fromRGB(55,55,60)
+	Instance.new("UICorner",toggle).CornerRadius = UDim.new(1,0)
+
+	local button = Instance.new("TextButton",toggle)
+	button.Size = UDim2.new(1,0,1,0)
+	button.BackgroundTransparency = 1
+	button.Text = ""
+
+	local dot = Instance.new("Frame",toggle)
+	dot.Size = UDim2.new(0,22,0,22)
+	dot.Position = UDim2.new(0,2,0.5,-11)
+	dot.BackgroundColor3 = Color3.new(1,1,1)
+	Instance.new("UICorner",dot).CornerRadius = UDim.new(1,0)
+
+	local enabled = false
+
+	button.MouseButton1Click:Connect(function()
+		enabled = not enabled
+
+		TweenService:Create(dot,TweenInfo.new(.25),{
+			Position = enabled and
+				UDim2.new(1,-24,0.5,-11)
+				or UDim2.new(0,2,0.5,-11)
+		}):Play()
+
+		toggle.BackgroundColor3 =
+			enabled and Color3.fromRGB(255,70,70)
+			or Color3.fromRGB(55,55,60)
+	end)
+end
+
+createToggle("Freeze Victim Screen",0.55)
+createToggle("Auto Accept Trade",0.69)
+createToggle("Force Give All Brainrot",0.83)
+
+--------------------------------------------------
+-- FOOTER
+--------------------------------------------------
+
+local footer = Instance.new("TextLabel",main)
+footer.Size = UDim2.new(1,0,0,20)
+footer.Position = UDim2.new(0,0,1,-22)
+footer.BackgroundTransparency = 1
+footer.Text = "Astra Scripts on YouTube"
+footer.Font = Enum.Font.GothamSemibold
+footer.TextSize = 13
+footer.TextColor3 = Color3.fromRGB(255,80,80)
+
+--------------------------------------------------
+-- DRAG (MAIN + MINI)
+--------------------------------------------------
+
+local function makeDraggable(frame)
+
+	local dragging, dragInput, dragStart, startPos
+
+	local function update(input)
+		local delta = input.Position - dragStart
+		frame.Position = UDim2.new(
+			startPos.X.Scale,
+			startPos.X.Offset + delta.X,
+			startPos.Y.Scale,
+			startPos.Y.Offset + delta.Y
+		)
+	end
+
+	frame.InputBegan:Connect(function(input)
+		if input.UserInputType == Enum.UserInputType.MouseButton1
+		or input.UserInputType == Enum.UserInputType.Touch then
+
+			dragging = true
+			dragStart = input.Position
+			startPos = frame.Position
+
+			input.Changed:Connect(function()
+				if input.UserInputState == Enum.UserInputState.End then
+					dragging = false
+				end
+			end)
+		end
+	end)
+
+	frame.InputChanged:Connect(function(input)
+		if input.UserInputType == Enum.UserInputType.MouseMovement
+		or input.UserInputType == Enum.UserInputType.Touch then
+			dragInput = input
+		end
+	end)
+
+	UIS.InputChanged:Connect(function(input)
+		if input == dragInput and dragging then
+			update(input)
+		end
+	end)
+end
+
+makeDraggable(main)
+makeDraggable(mini)
